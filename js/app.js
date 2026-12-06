@@ -18,6 +18,7 @@
   var labelBtn = document.getElementById('labelBtn');
   var orbitBtn = document.getElementById('orbitBtn');
   var tourBtn = document.getElementById('tourBtn');
+  var roundBtn = document.getElementById('roundBtn');
   var tourCaption = document.getElementById('tourCaption');
   var tourStep = document.getElementById('tourStep');
   var tourTitle = document.getElementById('tourTitle');
@@ -54,6 +55,7 @@
     sceneId: null,
     labelsOn: true,
     orbit: false,
+    round: false,
     tween: null,
     tourIndex: -1,
     tourTimer: null,
@@ -137,6 +139,16 @@
     });
     infoRows.innerHTML = html;
     infoNote.textContent = info.note || '';
+    var oldLink = infoPanel.querySelector('.info-gallery');
+    if (oldLink) oldLink.parentNode.removeChild(oldLink);
+    if (info.cat && V.gallery) {
+      var gl = document.createElement('button');
+      gl.type = 'button';
+      gl.className = 'info-gallery';
+      gl.innerHTML = '查看该类实例图 <i>→</i>';
+      gl.addEventListener('click', function () { V.gallery.open(info.cat); });
+      infoPanel.appendChild(gl);
+    }
     infoPanel.classList.remove('hidden');
     infoPanel.scrollTop = 0;
   }
@@ -199,6 +211,7 @@
 
     var finish = function () {
       var cur = state.built[id];
+      if (state.round) setRound(false);
       state.current = cur;
       state.sceneId = id;
 
@@ -211,6 +224,8 @@
       stopTour();
       setOrbit(false);
       resize();
+      setRound(false);
+      roundBtn.disabled = typeof cur.setRoundtable !== 'function';
       applyPreset(0, false);
 
       if (window.innerWidth > 900) renderInfo(cur.summary);
@@ -245,6 +260,7 @@
     viewer.setAttribute('aria-hidden', 'true');
     stopTour();
     setOrbit(false);
+    if (state.round) setRound(false);
     hideInfo();
     closePlan();
     document.title = '会场云览 · 2026 农文旅融合高质量发展学术研讨会';
@@ -256,6 +272,23 @@
     controls.autoRotate = on;
     orbitBtn.classList.toggle('active', on);
   }
+
+  /* ---------------- 圆桌研讨 ---------------- */
+  function setRound(on) {
+    state.round = on;
+    roundBtn.classList.toggle('active', on);
+    if (state.current && typeof state.current.setRoundtable === 'function') {
+      state.current.setRoundtable(on);
+    }
+  }
+
+  roundBtn.addEventListener('click', function () {
+    if (!state.current || typeof state.current.setRoundtable !== 'function') return;
+    stopTour();
+    setRound(!state.round);
+    if (state.round) renderInfo(state.current.roundInfo);
+    else renderInfo(state.current.summary);
+  });
 
   /* ---------------- 讲解模式 ---------------- */
   function tourGo(i, silent) {
@@ -345,6 +378,17 @@
     if (e.target === planModal) closePlan();
   });
 
+  /* ---------------- 实例图集 ---------------- */
+  document.getElementById('galleryBtn').addEventListener('click', function () {
+    if (!V.gallery) return;
+    var map = V.gallery.sceneCategory || { main: 'stage', sub: 'aux', expo: 'expo' };
+    V.gallery.open(map[state.sceneId] || 'all');
+  });
+  document.addEventListener('venue:gallery-open', function () {
+    stopTour();
+    setOrbit(false);
+  });
+
   /* ---------------- 点击拾取 ---------------- */
   var raycaster = new THREE.Raycaster();
   var ndc = new THREE.Vector2();
@@ -388,6 +432,7 @@
 
   /* ---------------- 键盘 ---------------- */
   document.addEventListener('keydown', function (e) {
+    if (V.gallery && V.gallery.isOpen()) return;
     if (e.key === 'Escape') {
       if (planModal.classList.contains('open')) { closePlan(); return; }
       if (state.tourIndex >= 0) { stopTour(); return; }

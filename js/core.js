@@ -4,28 +4,19 @@
   var V = window.Venue = window.Venue || {};
 
   V.colors = {
-    xuan: '#F7F5EF',
-    xuan2: '#EFEBE0',
-    xuan3: '#E6E0D2',
-    heqing: '#4A7C6B',
-    heqingD: '#33584C',
-    heqingL: '#7FA892',
-    heqingPale: '#DCE8E2',
-    mai: '#C0A062',
-    maiL: '#D9C9A3',
-    ink: '#22302B',
-    ink2: '#5C6A62',
-    lotus: '#F0D8DC',
-    wood: '#D8C6A4',
-    woodD: '#BFA97F',
-    fabric: '#D5CBB5',
-    fabricD: '#C2B8A2',
-    carpet: '#DED7C6',
-    metal: '#4B4F4B',
-    glass: '#DCE7E4',
-    leaf: '#5E7F69',
-    leafD: '#44604F',
-    white: '#FFFFFF'
+    ink: '#141A22', white: '#FFFFFF', warm: '#C3C9D1',
+    accentQ: '#2E6BA8', accentJ: '#12305C',
+    xuan: '#FFFFFF', xuan2: '#F2F4F7', xuan3: '#DCE1E7',
+    heqing: '#12305C', heqingD: '#0C2140', heqingL: '#5A6E8A', heqingPale: '#E8EDF3',
+    mai: '#2E6BA8', maiL: '#C3C9D1',
+    ink2: '#3A4552',
+    lotus: '#FFFFFF',
+    wood: '#E6E9ED', woodD: '#C9CFD7',
+    fabric: '#C9CED6', fabricD: '#4A525C',
+    carpet: '#C9CED5',
+    stage: '#D5D9DF', stageD: '#BFC5CD',
+    metal: '#6B7684', glass: '#DCE6F2',
+    leaf: '#5E7F69', leafD: '#44604F'
   };
 
   V.FONT_SANS = '"Microsoft YaHei","PingFang SC","Noto Sans SC","Hiragino Sans GB",sans-serif';
@@ -104,168 +95,271 @@
   }
   V.roundRect = roundRect;
 
-  /* 会徽：双线环 + 田字格 + 三叶负形 + 麦金点染 */
+  /* 会徽：田字格骨架 —— 一横一竖、右下格填实，横线右端出框上挑、竖线下端断口、右下格切角 */
   V.drawEmblem = function (ctx, cx, cy, r, opt) {
     opt = opt || {};
-    var ring = opt.ring || V.colors.heqing;
-    var accent = opt.accent || V.colors.mai;
-    var bg = opt.bg || V.colors.xuan;
+    var color = opt.color || opt.ring || V.colors.accentJ;
+    var bg = opt.bg === null ? null : (opt.bg || V.colors.white);
+    var s = r / 50;
 
     ctx.save();
     ctx.translate(cx, cy);
+    ctx.scale(s, s);
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 8;
+    ctx.lineJoin = 'miter';
+    ctx.lineCap = 'butt';
 
-    ctx.strokeStyle = ring;
-    ctx.lineWidth = Math.max(1.5, r * 0.055);
+    /* 外框 */
     ctx.beginPath();
-    ctx.arc(0, 0, r * 0.94, 0, Math.PI * 2);
+    ctx.rect(-40, -40, 80, 80);
     ctx.stroke();
 
-    ctx.lineWidth = Math.max(0.8, r * 0.018);
+    /* 竖线：下端留断口 */
     ctx.beginPath();
-    ctx.arc(0, 0, r * 0.8, 0, Math.PI * 2);
+    ctx.moveTo(0, -40);
+    ctx.lineTo(0, 30);
     ctx.stroke();
 
-    var s = r * 0.52;
-    ctx.lineWidth = Math.max(1, r * 0.035);
-    ctx.strokeRect(-s, -s, s * 2, s * 2);
-    ctx.lineWidth = Math.max(0.8, r * 0.022);
+    /* 横线：右端出框上挑 */
     ctx.beginPath();
-    ctx.moveTo(0, -s);
-    ctx.lineTo(0, s);
-    ctx.moveTo(-s, 0);
-    ctx.lineTo(s, 0);
+    ctx.moveTo(-40, 0);
+    ctx.lineTo(44, 0);
+    ctx.quadraticCurveTo(54, 0, 58, -12);
     ctx.stroke();
 
-    var len = s * 0.94;
-    var wid = s * 0.44;
-    for (var i = 0; i < 3; i++) {
-      ctx.save();
-      ctx.rotate(i * Math.PI * 2 / 3);
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.bezierCurveTo(-wid, -len * 0.34, -wid * 0.72, -len * 0.8, 0, -len);
-      ctx.bezierCurveTo(wid * 0.72, -len * 0.8, wid, -len * 0.34, 0, 0);
-      ctx.closePath();
+    /* 右下格填实 */
+    ctx.beginPath();
+    ctx.moveTo(7, 7);
+    ctx.lineTo(40, 7);
+    ctx.lineTo(40, 40);
+    ctx.lineTo(7, 40);
+    ctx.closePath();
+    ctx.fill();
+
+    /* 右下格切角：用底色三角挖空 */
+    if (bg) {
       ctx.fillStyle = bg;
-      ctx.fill();
-      ctx.strokeStyle = ring;
-      ctx.lineWidth = Math.max(0.8, r * 0.014);
-      ctx.stroke();
       ctx.beginPath();
-      ctx.arc(0, -len, Math.max(1.4, r * 0.032), 0, Math.PI * 2);
-      ctx.fillStyle = accent;
+      ctx.moveTo(7, 7);
+      ctx.lineTo(23, 7);
+      ctx.lineTo(7, 23);
+      ctx.closePath();
       ctx.fill();
-      ctx.restore();
+    } else {
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.beginPath();
+      ctx.moveTo(7, 7);
+      ctx.lineTo(23, 7);
+      ctx.lineTo(7, 23);
+      ctx.closePath();
+      ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
     }
+
     ctx.restore();
   };
 
-  /* 主背景板 8m × 3.4m */
+  /* 独立会徽贴图：深蓝底白徽 / 白底深蓝徽 */
+  V.emblemTexture = function (bgColor, fgColor, size) {
+    var S = size || 512;
+    var c = V.canvas(S, S);
+    var x = c.getContext('2d');
+    x.fillStyle = bgColor || V.colors.accentJ;
+    x.fillRect(0, 0, S, S);
+    V.drawEmblem(x, S / 2, S / 2, S * 0.36, {
+      color: fgColor || V.colors.white,
+      bg: bgColor || V.colors.accentJ
+    });
+    return V.texture(c);
+  };
+
+  /* 主背景板 8m × 4.0m：深藏蓝平涂 + 反白会徽 + 主办署名 */
   V.backdropTexture = function () {
-    var W = 2048, H = 870;
+    var W = 2048, H = 1024;
     var c = V.canvas(W, H);
     var x = c.getContext('2d');
-    x.fillStyle = V.colors.xuan;
+    x.fillStyle = V.colors.accentJ;
     x.fillRect(0, 0, W, H);
 
-    var g = x.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, 'rgba(74,124,107,0.045)');
-    g.addColorStop(0.45, 'rgba(74,124,107,0)');
-    g.addColorStop(1, 'rgba(192,160,98,0.07)');
-    x.fillStyle = g;
-    x.fillRect(0, 0, W, H);
+    /* 左侧可见带：反白会徽 */
+    V.drawEmblem(x, 214, 470, 104, { color: '#FFFFFF', bg: V.colors.accentJ });
 
-    x.strokeStyle = V.colors.mai;
-    x.lineWidth = 5;
-    x.strokeRect(40, 40, W - 80, H - 80);
-
-    x.textAlign = 'center';
-    x.textBaseline = 'middle';
-
-    x.fillStyle = V.colors.heqing;
-    x.font = '600 30px ' + V.FONT_SANS;
-    x.fillText('2 0 2 6   ·   中 国 济 南', W / 2, 150);
-
-    x.fillStyle = V.colors.ink;
-    x.font = '700 166px ' + V.FONT_SERIF;
-    x.fillText('运营致远 · 共生兴村', W / 2, 348);
-
-    x.strokeStyle = V.colors.mai;
-    x.lineWidth = 2;
-    x.beginPath();
-    x.moveTo(W / 2 - 250, 432);
-    x.lineTo(W / 2 - 26, 432);
-    x.moveTo(W / 2 + 26, 432);
-    x.lineTo(W / 2 + 250, 432);
-    x.stroke();
-    x.save();
-    x.translate(W / 2, 432);
-    x.rotate(Math.PI / 4);
-    x.fillStyle = V.colors.mai;
-    x.fillRect(-7, -7, 14, 14);
-    x.restore();
-
-    x.fillStyle = V.colors.heqingD;
-    x.font = '500 66px ' + V.FONT_SANS;
-    x.fillText('2026 农文旅融合高质量发展学术研讨会', W / 2, 512);
-
-    x.fillStyle = V.colors.ink2;
-    x.font = '400 25px ' + V.FONT_SANS;
-    x.fillText('2026 Academic Symposium on High-Quality Development of Agro-Cultural-Tourism Integration', W / 2, 574);
-
+    /* 右侧可见带：主办 / 承办 / 共同承办 */
     x.textAlign = 'left';
-    x.fillStyle = V.colors.heqing;
-    x.font = '600 30px ' + V.FONT_SANS;
-    x.fillText('2026.12.18—19', 112, 776);
-    x.fillStyle = V.colors.ink2;
-    x.font = '400 27px ' + V.FONT_SANS;
-    x.fillText('山东国际会展中心 · 国际会议中心', 112, 816);
+    x.textBaseline = 'top';
+    var rx = 1770;
+    function org(y, label, lines) {
+      x.fillStyle = 'rgba(255,255,255,0.62)';
+      x.font = '500 26px ' + V.FONT_SANS;
+      x.fillText(label, rx, y);
+      x.fillStyle = '#FFFFFF';
+      x.font = '500 28px ' + V.FONT_SANS;
+      lines.forEach(function (t, i) { x.fillText(t, rx, y + 38 + i * 38); });
+    }
+    org(342, '主办', ['山东农业工程学院', '山东省旅游行业协会']);
+    org(508, '承办', ['山东农业工程学院', '人文学院']);
+    org(674, '共同承办', ['乡村振兴研究院']);
 
-    x.textAlign = 'right';
-    x.fillStyle = V.colors.ink2;
-    x.font = '400 25px ' + V.FONT_SANS;
-    x.fillText('主办：山东农业工程学院', 1690, 760);
-    x.fillText('山东省旅游行业协会', 1690, 796);
-
-    V.drawEmblem(x, 1812, 762, 66, { bg: V.colors.xuan });
+    /* 屏下可见带：小会徽与会议信息 */
+    V.drawEmblem(x, W / 2 - 330, 972, 34, { color: '#FFFFFF', bg: V.colors.accentJ });
+    x.fillStyle = 'rgba(255,255,255,0.9)';
+    x.font = '500 26px ' + V.FONT_SANS;
+    x.fillText('2026.12.18—19  ·  山东国际会展中心', W / 2 - 270, 964);
 
     return V.texture(c);
   };
 
-  /* 展位门头 */
+  /* 主屏画面 6m × 3.375m（16:9） */
+  V.ledTexture = function () {
+    var W = 1536, H = 864;
+    var c = V.canvas(W, H);
+    var x = c.getContext('2d');
+    var g = x.createLinearGradient(0, 0, W * 0.6, H);
+    g.addColorStop(0, '#0E264B');
+    g.addColorStop(0.52, '#17457C');
+    g.addColorStop(1, '#2E6BA8');
+    x.fillStyle = g;
+    x.fillRect(0, 0, W, H);
+
+    var glow = x.createRadialGradient(W * 0.5, H * 0.42, 0, W * 0.5, H * 0.42, W * 0.6);
+    glow.addColorStop(0, 'rgba(120,175,235,0.22)');
+    glow.addColorStop(1, 'rgba(120,175,235,0)');
+    x.fillStyle = glow;
+    x.fillRect(0, 0, W, H);
+
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.fillStyle = '#FFFFFF';
+    x.font = '700 142px ' + V.FONT_SERIF;
+    x.fillText('运营致远 · 共生兴村', W / 2, H * 0.42);
+
+    x.strokeStyle = 'rgba(255,255,255,0.7)';
+    x.lineWidth = 3;
+    x.beginPath();
+    x.moveTo(W / 2 - 400, H * 0.55);
+    x.lineTo(W / 2 + 400, H * 0.55);
+    x.stroke();
+
+    x.fillStyle = 'rgba(255,255,255,0.95)';
+    x.font = '500 56px ' + V.FONT_SANS;
+    x.fillText('2026 农文旅融合高质量发展学术研讨会', W / 2, H * 0.64);
+
+    x.fillStyle = 'rgba(255,255,255,0.72)';
+    x.font = '400 34px ' + V.FONT_SANS;
+    x.fillText('2026.12.18—19  ·  中国 · 济南', W / 2, H * 0.76);
+
+    return V.texture(c);
+  };
+
+  /* 旗帜：校旗 / 会旗，深藏蓝底反白 */
+  V.flagTexture = function (kind) {
+    var W = 512, H = 768;
+    var c = V.canvas(W, H);
+    var x = c.getContext('2d');
+    x.fillStyle = V.colors.accentJ;
+    x.fillRect(0, 0, W, H);
+    x.strokeStyle = 'rgba(255,255,255,0.35)';
+    x.lineWidth = 3;
+    x.strokeRect(22, 22, W - 44, H - 44);
+
+    V.drawEmblem(x, W / 2, 230, 92, { color: '#FFFFFF', bg: V.colors.accentJ });
+
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.fillStyle = '#FFFFFF';
+    x.font = '600 52px ' + V.FONT_SERIF;
+    var lines = kind === 'school' ? ['山东农业', '工程学院'] : ['运营致远', '共生兴村'];
+    x.fillText(lines[0], W / 2, 430);
+    x.fillText(lines[1], W / 2, 502);
+
+    x.fillStyle = 'rgba(255,255,255,0.7)';
+    x.font = '400 24px ' + V.FONT_SANS;
+    x.fillText('2026 农文旅融合', W / 2, 640);
+
+    return V.texture(c);
+  };
+
+  /* 合影区背景板 4m × 2.4m */
+  V.photoTexture = function () {
+    var W = 1200, H = 720;
+    var c = V.canvas(W, H);
+    var x = c.getContext('2d');
+    var g = x.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#0C2140');
+    g.addColorStop(0.6, '#12305C');
+    g.addColorStop(1, '#2E6BA8');
+    x.fillStyle = g;
+    x.fillRect(0, 0, W, H);
+
+    V.drawEmblem(x, 150, 170, 74, { color: '#FFFFFF', bg: V.colors.accentJ });
+
+    x.textAlign = 'left';
+    x.textBaseline = 'middle';
+    x.fillStyle = '#FFFFFF';
+    x.font = '700 86px ' + V.FONT_SERIF;
+    x.fillText('运营致远 · 共生兴村', 270, 172);
+
+    x.fillStyle = 'rgba(255,255,255,0.92)';
+    x.font = '500 40px ' + V.FONT_SANS;
+    x.fillText('2026 农文旅融合高质量发展学术研讨会', 270, 268);
+
+    x.strokeStyle = 'rgba(255,255,255,0.45)';
+    x.lineWidth = 2;
+    x.beginPath();
+    x.moveTo(270, 330);
+    x.lineTo(1140, 330);
+    x.stroke();
+
+    x.fillStyle = 'rgba(255,255,255,0.75)';
+    x.font = '400 30px ' + V.FONT_SANS;
+    x.fillText('山东国际会展中心 · 国际会议中心　｜　2026.12.18—19', 270, 378);
+
+    x.fillStyle = 'rgba(255,255,255,0.14)';
+    V.drawEmblem(x, 980, 560, 190, { color: 'rgba(255,255,255,0.14)', bg: null });
+
+    return V.texture(c);
+  };
+
+  /* 展位门头：深藏蓝底白字，只印编号与参展单位 */
   V.boothTexture = function (num, line2) {
     var W = 768, H = 512;
     var c = V.canvas(W, H);
     var x = c.getContext('2d');
-    x.fillStyle = V.colors.xuan;
+    x.fillStyle = V.colors.white;
     x.fillRect(0, 0, W, H);
 
-    x.fillStyle = V.colors.heqing;
-    x.fillRect(0, 0, W, 112);
+    x.fillStyle = V.colors.accentJ;
+    x.fillRect(0, 0, W, 150);
     x.fillStyle = '#FFFFFF';
-    x.font = '700 52px ' + V.FONT_SANS;
+    x.font = '500 40px ' + V.FONT_SANS;
     x.textAlign = 'left';
     x.textBaseline = 'middle';
-    x.fillText('展位', 40, 58);
-    x.font = '700 76px ' + V.FONT_SERIF;
-    x.fillText(num, 168, 56);
+    x.fillText('展位', 42, 78);
+    x.font = '700 96px ' + V.FONT_SERIF;
+    x.fillText(num, 150, 74);
 
-    x.strokeStyle = V.colors.mai;
-    x.lineWidth = 3;
-    x.strokeRect(24, 136, W - 48, H - 190);
+    x.strokeStyle = V.colors.warm;
+    x.lineWidth = 2;
+    x.strokeRect(26, 176, W - 52, H - 250);
 
     x.fillStyle = V.colors.ink;
-    x.font = '700 54px ' + V.FONT_SANS;
-    x.fillText('齐鲁农文旅', 64, 248);
-    x.fillText('运营成果展', 64, 314);
+    x.font = '700 52px ' + V.FONT_SANS;
+    var unit = line2 || '参展单位';
+    x.fillText(unit, 54, 258);
 
-    x.fillStyle = V.colors.heqing;
-    x.font = '500 28px ' + V.FONT_SANS;
-    x.fillText(line2 || '运营主体 · 县域实践', 64, 384);
+    x.fillStyle = V.colors.heqingL;
+    x.font = '400 27px ' + V.FONT_SANS;
+    x.fillText('齐鲁农文旅运营成果与非遗活化展', 54, 330);
 
-    x.globalAlpha = 0.14;
-    V.drawEmblem(x, W - 130, H - 96, 66, { bg: V.colors.xuan });
-    x.globalAlpha = 1;
+    x.fillStyle = V.colors.accentJ;
+    x.fillRect(54, 366, 90, 3);
+    x.fillStyle = V.colors.accentQ;
+    x.font = '500 24px ' + V.FONT_SANS;
+    x.fillText('2026.12.18—19', 54, 408);
+
+    V.drawEmblem(x, W - 102, H - 74, 44, { bg: V.colors.white });
 
     return V.texture(c);
   };
@@ -277,10 +371,10 @@
     var H = opt.h || 768;
     var c = V.canvas(W, H);
     var x = c.getContext('2d');
-    x.fillStyle = opt.bg || V.colors.heqing;
+    x.fillStyle = opt.bg || V.colors.ink;
     x.fillRect(0, 0, W, H);
 
-    x.strokeStyle = opt.border || V.colors.maiL;
+    x.strokeStyle = opt.border || V.colors.warm;
     x.lineWidth = 6;
     x.strokeRect(22, 22, W - 44, H - 44);
 
@@ -289,7 +383,7 @@
 
     var top = opt.top || '';
     if (top) {
-      x.fillStyle = opt.topColor || V.colors.maiL;
+      x.fillStyle = opt.topColor || V.colors.warm;
       x.font = '600 ' + Math.round(W * 0.062) + 'px ' + V.FONT_SANS;
       x.fillText(top, W / 2, H * 0.17);
     }
@@ -333,14 +427,14 @@
     var x = c.getContext('2d');
     x.clearRect(0, 0, W, H);
 
-    x.fillStyle = 'rgba(247,245,239,0.95)';
-    roundRect(x, 4, 4, W - 8, H - 8, 14);
+    x.fillStyle = 'rgba(255,255,255,0.96)';
+    roundRect(x, 4, 4, W - 8, H - 8, 12);
     x.fill();
-    x.strokeStyle = 'rgba(192,160,98,0.85)';
+    x.strokeStyle = 'rgba(195,201,209,0.95)';
     x.lineWidth = 2;
     x.stroke();
 
-    x.fillStyle = V.colors.heqing;
+    x.fillStyle = V.colors.accentJ;
     roundRect(x, 4, 4, 12, H - 8, 6);
     x.fill();
 
@@ -351,7 +445,7 @@
     x.fillText(text, 34, sub ? H * 0.38 : H / 2);
 
     if (sub) {
-      x.fillStyle = V.colors.heqing;
+      x.fillStyle = V.colors.ink2;
       x.font = '400 24px ' + V.FONT_SANS;
       x.fillText(sub, 34, H * 0.74);
     }
@@ -378,30 +472,41 @@
     return sp;
   };
 
-  /* 席卡：藕粉底 + 麦金细线 + 禾青字 */
-  V.cardTexture = function (text) {
-    var W = 256, H = 160;
+  /* 席卡：纯白卡面，上下深藏蓝回纹带；姓名黑色宋体，单位小字 */
+  V.cardTexture = function (text, unit) {
+    var W = 512, H = 256;
     var c = V.canvas(W, H);
     var x = c.getContext('2d');
-    x.fillStyle = V.colors.lotus;
+    x.fillStyle = V.colors.white;
     x.fillRect(0, 0, W, H);
-    x.strokeStyle = 'rgba(192,160,98,0.7)';
+
+    x.fillStyle = V.colors.accentJ;
+    x.fillRect(0, 0, W, 26);
+    x.fillRect(0, H - 26, W, 26);
+
+    /* 回纹带：单线折纹，不描边 */
+    x.strokeStyle = 'rgba(255,255,255,0.55)';
     x.lineWidth = 2;
-    x.strokeRect(10, 10, W - 20, H - 20);
-    x.strokeStyle = V.colors.mai;
-    x.lineWidth = 3;
-    x.beginPath();
-    x.moveTo(34, H - 34);
-    x.lineTo(W - 34, H - 34);
-    x.stroke();
-    x.fillStyle = V.colors.heqingD;
+    for (var i = 0; i < 8; i++) {
+      var bx = 28 + i * 64;
+      x.beginPath();
+      x.moveTo(bx, 9); x.lineTo(bx + 18, 9); x.lineTo(bx + 18, 17); x.lineTo(bx + 34, 17);
+      x.moveTo(bx, H - 9); x.lineTo(bx + 18, H - 9); x.lineTo(bx + 18, H - 17); x.lineTo(bx + 34, H - 17);
+      x.stroke();
+    }
+
+    V.drawEmblem(x, W - 54, 66, 22, { bg: V.colors.white });
+
+    x.fillStyle = V.colors.ink;
     x.textAlign = 'center';
     x.textBaseline = 'middle';
-    x.font = '700 46px ' + V.FONT_SANS;
-    x.fillText(text, W / 2, H / 2 - 14);
-    x.font = '400 18px ' + V.FONT_SANS;
-    x.fillStyle = 'rgba(51,88,76,0.7)';
-    x.fillText('2026 农文旅融合', W / 2, H / 2 + 30);
+    x.font = '700 58px ' + V.FONT_SERIF;
+    x.fillText(text, W / 2, H / 2 - 4);
+
+    x.fillStyle = V.colors.heqingL;
+    x.font = '400 26px ' + V.FONT_SANS;
+    x.fillText(unit || '2026 农文旅融合', W / 2, H / 2 + 48);
+
     return V.texture(c);
   };
 
@@ -411,8 +516,8 @@
     var c = V.canvas(W, H);
     var x = c.getContext('2d');
     x.clearRect(0, 0, W, H);
-    x.strokeStyle = 'rgba(192,160,98,0.9)';
-    x.fillStyle = 'rgba(192,160,98,0.16)';
+    x.strokeStyle = 'rgba(46,107,168,0.85)';
+    x.fillStyle = 'rgba(46,107,168,0.13)';
     x.lineWidth = 20;
     x.lineJoin = 'round';
     x.beginPath();
@@ -430,7 +535,7 @@
       x.save();
       x.translate(W * 0.28, H * 0.5);
       x.rotate(-Math.PI / 2);
-      x.fillStyle = V.colors.heqingD;
+      x.fillStyle = V.colors.ink;
       x.font = '700 40px ' + V.FONT_SANS;
       x.textAlign = 'center';
       x.textBaseline = 'middle';
@@ -530,10 +635,10 @@
 
   V.addLightRig = function (scene, opt) {
     opt = opt || {};
-    var hemi = new THREE.HemisphereLight(0xffffff, opt.ground || 0xd8d2c4, opt.hemi == null ? 0.55 : opt.hemi);
+    var hemi = new THREE.HemisphereLight(0xffffff, opt.ground || 0xd3d8df, opt.hemi == null ? 0.62 : opt.hemi);
     scene.add(hemi);
 
-    var sun = new THREE.DirectionalLight(0xfff8ec, opt.sun == null ? 0.85 : opt.sun);
+    var sun = new THREE.DirectionalLight(0xffffff, opt.sun == null ? 0.9 : opt.sun);
     sun.position.set(opt.sx || 10, opt.sy || 20, opt.sz || 12);
     sun.castShadow = true;
     sun.shadow.mapSize.width = 2048;

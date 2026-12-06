@@ -4,40 +4,40 @@
       <path d="M40 0H0V40" fill="none" stroke="#e7e3d8" stroke-width="1"/>
     </pattern>
     <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
-      <path d="M0,0 L0,6 L9,3 z" fill="#C0A062"/>
+      <path d="M0,0 L0,6 L9,3 z" fill="#BAC0C4"/>
     </marker>
   </defs>
-  <rect width="1400" height="900" fill="#F7F5EF"/>
+  <rect width="1400" height="900" fill="#FFFFFF"/>
   <rect width="1400" height="900" fill="url(#grid)" opacity="0.7"/>
 
   <!-- 标题区 -->
   <text x="40" y="52" font-size="26" font-weight="bold" fill="#22302B">运营致远·共生兴村——2026 农文旅融合高质量发展学术研讨会</text>
-  <text x="40" y="82" font-size="16" fill="#4A7C6B">会场平面布置示意图 · 山东国际会展中心·国际会议中心</text>
-  <line x1="40" y1="96" x2="1360" y2="96" stroke="#C0A062" stroke-width="3"/>
+  <text x="40" y="82" font-size="16" fill="#2E3538">会场平面布置示意图 · 山东国际会展中心·国际会议中心</text>
+  <line x1="40" y1="96" x2="1360" y2="96" stroke="#BAC0C4" stroke-width="3"/>
 
   <!-- 图例（横向排于标题下方，避开右侧 M 层面板） -->
   <g transform="translate(40,112)">
     <text x="0" y="0" font-size="13" font-weight="bold" fill="#22302B">图例</text>
-    <rect x="70" y="-11" width="18" height="14" fill="#4A7C6B" opacity="0.75"/><text x="94" y="0" font-size="12" fill="#22302B">舞台／报告区</text>
-    <rect x="230" y="-11" width="18" height="14" fill="#F5EBD8" stroke="#C0A062" stroke-width="1.5"/><text x="254" y="0" font-size="12" fill="#22302B">贵宾席（单人沙发）</text>
+    <rect x="70" y="-11" width="18" height="14" fill="#2E3538" opacity="0.75"/><text x="94" y="0" font-size="12" fill="#22302B">舞台／报告区</text>
+    <rect x="230" y="-11" width="18" height="14" fill="#BAC0C4" stroke="#BAC0C4" stroke-width="1.5"/><text x="254" y="0" font-size="12" fill="#22302B">贵宾席（单人沙发）</text>
     <rect x="420" y="-11" width="18" height="14" fill="#9DB6AB" opacity="0.7"/><text x="444" y="0" font-size="12" fill="#22302B">学者席／听众席</text>
-    <rect x="590" y="-11" width="18" height="14" fill="#D9C9A3"/><text x="614" y="0" font-size="12" fill="#22302B">服务／茶歇／签到</text>
-    <line x1="770" y1="-4" x2="800" y2="-4" stroke="#C0A062" stroke-width="3" marker-end="url(#arrow)"/><text x="810" y="0" font-size="12" fill="#22302B">动线</text>
+    <rect x="590" y="-11" width="18" height="14" fill="#BAC0C4"/><text x="614" y="0" font-size="12" fill="#22302B">服务／茶歇／签到</text>
+    <line x1="770" y1="-4" x2="800" y2="-4" stroke="#BAC0C4" stroke-width="3" marker-end="url(#arrow)"/><text x="810" y="0" font-size="12" fill="#22302B">动线</text>
   </g>
 
   <!-- ============ 主会场 济南厅 ============ -->
   <g>
-    <rect x="40" y="140" width="820" height="420" fill="#ffffff" stroke="#4A7C6B" stroke-width="3"/>
+    <rect x="40" y="140" width="820" height="420" fill="#ffffff" stroke="#2E3538" stroke-width="3"/>
     <text x="60" y="170" font-size="18" font-weight="bold" fill="#22302B">济南厅（600㎡）· 主会场</text>
     <text x="620" y="170" font-size="13" fill="#7a7a72">剧院形／上下相对式</text>
 
     <!-- 舞台区（不设领导座位） -->
-    <rect x="236" y="184" width="428" height="100" fill="none" stroke="#4A7C6B" stroke-width="1.2" stroke-dasharray="5 4"/>
+    <rect x="236" y="184" width="428" height="100" fill="none" stroke="#2E3538" stroke-width="1.2" stroke-dasharray="5 4"/>
     <!-- 背景板 -->
-    <rect x="240" y="188" width="420" height="46" fill="#4A7C6B"/>
+    <rect x="240" y="188" width="420" height="46" fill="#2E3538"/>
     <text x="450" y="217" font-size="15" fill="#ffffff" text-anchor="middle">主背景板 8m×3.4m（会标＋会徽）</text>
     <!-- 发言台 -->
-    <rect x="430" y="240" width="42" height="26" fill="#F5EBD8" stroke="#C0A062" stroke-width="2"/>
+    <rect x="430" y="240" width="42" height="26" fill="#BAC0C4" stroke="#BAC0C4" stroke-width="2"/>
     <text x="451" y="257" font-size="10" fill="#22302B" text-anchor="middle">发言台</text>
     <text x="660" y="258" font-size="10" fill="#7a7a72" text-anchor="end">台上不设领导座位</text>
     <!-- 绿植 -->
@@ -45,7 +45,7 @@
     <circle cx="216" cy="228" r="9" fill="#7FA892"/><circle cx="684" cy="228" r="9" fill="#7FA892"/>
 
     <!-- 第一排 贵宾席（沙发 9 座） -->
-    <g fill="#F5EBD8" stroke="#C0A062" stroke-width="1.5">
+    <g fill="#BAC0C4" stroke="#BAC0C4" stroke-width="1.5">
       <rect x="150" y="294" width="60" height="16" rx="3"/><rect x="216" y="294" width="60" height="16" rx="3"/>
       <rect x="282" y="294" width="60" height="16" rx="3"/><rect x="348" y="294" width="60" height="16" rx="3"/>
       <rect x="414" y="294" width="60" height="16" rx="3"/><rect x="480" y="294" width="60" height="16" rx="3"/>
@@ -70,64 +70,64 @@
       <rect x="150" y="464" width="600" height="12" rx="2"/>
       <rect x="150" y="488" width="600" height="12" rx="2"/>
     </g>
-    <text x="96" y="332" font-size="10" fill="#4A7C6B" text-anchor="end">学者席</text>
+    <text x="96" y="332" font-size="10" fill="#2E3538" text-anchor="end">学者席</text>
     <text x="96" y="446" font-size="10" fill="#7a7a72" text-anchor="end">听众席</text>
     <!-- 侧门（领导离场） -->
-    <line x1="790" y1="344" x2="838" y2="344" stroke="#C0A062" stroke-width="3" marker-end="url(#arrow)"/>
+    <line x1="790" y1="344" x2="838" y2="344" stroke="#BAC0C4" stroke-width="3" marker-end="url(#arrow)"/>
     <text x="814" y="336" font-size="10" fill="#8a6f34" text-anchor="middle">侧门</text>
     <text x="814" y="362" font-size="9.5" fill="#8a6f34" text-anchor="middle">领导离场</text>
 
     <text x="60" y="516" font-size="11.5" fill="#7a7a72">第一排贵宾席 9 座（沙发＋茶几，1 号居中）｜学者席 2 排（长条桌＋桌布）｜听众／学生席 6 排（仅座椅）</text>
 
     <text x="60" y="540" font-size="13" fill="#22302B">入口／签到处 →</text>
-    <rect x="200" y="528" width="120" height="20" fill="#D9C9A3"/>
+    <rect x="200" y="528" width="120" height="20" fill="#BAC0C4"/>
     <text x="260" y="543" font-size="11" fill="#22302B" text-anchor="middle">签到三通道</text>
-    <rect x="640" y="528" width="110" height="20" fill="#D9C9A3"/>
+    <rect x="640" y="528" width="110" height="20" fill="#BAC0C4"/>
     <text x="695" y="543" font-size="11" fill="#22302B" text-anchor="middle">茶歇区</text>
   </g>
 
   <!-- ============ M层 分论坛 ============ -->
   <g>
-    <rect x="880" y="140" width="480" height="420" fill="#ffffff" stroke="#C0A062" stroke-width="3"/>
+    <rect x="880" y="140" width="480" height="420" fill="#ffffff" stroke="#BAC0C4" stroke-width="3"/>
     <text x="900" y="170" font-size="18" font-weight="bold" fill="#22302B">M 层（夹层）· 分论坛区</text>
 
     <!-- 分论坛1 -->
-    <rect x="900" y="188" width="210" height="110" fill="#F2EFE5" stroke="#4A7C6B" stroke-width="1.5"/>
+    <rect x="900" y="188" width="210" height="110" fill="#F8F9FA" stroke="#2E3538" stroke-width="1.5"/>
     <text x="1005" y="210" font-size="13" font-weight="bold" fill="#22302B" text-anchor="middle">分论坛一</text>
-    <text x="1005" y="228" font-size="11" fill="#4A7C6B" text-anchor="middle">县域统筹与片区化开发</text>
-    <rect x="930" y="240" width="150" height="44" fill="none" stroke="#4A7C6B" stroke-width="3"/>
+    <text x="1005" y="228" font-size="11" fill="#2E3538" text-anchor="middle">县域统筹与片区化开发</text>
+    <rect x="930" y="240" width="150" height="44" fill="none" stroke="#2E3538" stroke-width="3"/>
     <text x="1005" y="268" font-size="11" fill="#22302B" text-anchor="middle">口字形 60 座</text>
 
     <!-- 分论坛2 -->
-    <rect x="1125" y="188" width="210" height="110" fill="#F2EFE5" stroke="#4A7C6B" stroke-width="1.5"/>
+    <rect x="1125" y="188" width="210" height="110" fill="#F8F9FA" stroke="#2E3538" stroke-width="1.5"/>
     <text x="1230" y="210" font-size="13" font-weight="bold" fill="#22302B" text-anchor="middle">分论坛二</text>
-    <text x="1230" y="228" font-size="11" fill="#4A7C6B" text-anchor="middle">乡村运营主体培育</text>
-    <rect x="1155" y="240" width="150" height="44" fill="none" stroke="#4A7C6B" stroke-width="3"/>
+    <text x="1230" y="228" font-size="11" fill="#2E3538" text-anchor="middle">乡村运营主体培育</text>
+    <rect x="1155" y="240" width="150" height="44" fill="none" stroke="#2E3538" stroke-width="3"/>
     <text x="1230" y="268" font-size="11" fill="#22302B" text-anchor="middle">口字形 60 座</text>
 
     <!-- 分论坛3 -->
-    <rect x="900" y="315" width="435" height="110" fill="#F2EFE5" stroke="#4A7C6B" stroke-width="1.5"/>
+    <rect x="900" y="315" width="435" height="110" fill="#F8F9FA" stroke="#2E3538" stroke-width="1.5"/>
     <text x="1117" y="337" font-size="13" font-weight="bold" fill="#22302B" text-anchor="middle">分论坛三</text>
-    <text x="1117" y="355" font-size="11" fill="#4A7C6B" text-anchor="middle">联农带农与收益分配机制（412㎡大会议室）</text>
-    <rect x="990" y="367" width="255" height="44" fill="none" stroke="#4A7C6B" stroke-width="3"/>
+    <text x="1117" y="355" font-size="11" fill="#2E3538" text-anchor="middle">联农带农与收益分配机制（412㎡大会议室）</text>
+    <rect x="990" y="367" width="255" height="44" fill="none" stroke="#2E3538" stroke-width="3"/>
     <text x="1117" y="395" font-size="11" fill="#22302B" text-anchor="middle">口字形 60 座</text>
 
     <!-- 茶歇 -->
-    <rect x="900" y="445" width="200" height="46" fill="#D9C9A3"/>
+    <rect x="900" y="445" width="200" height="46" fill="#BAC0C4"/>
     <text x="1000" y="474" font-size="12" fill="#22302B" text-anchor="middle">M 层走廊茶歇区</text>
-    <rect x="1115" y="445" width="220" height="46" fill="#D9C9A3"/>
+    <rect x="1115" y="445" width="220" height="46" fill="#BAC0C4"/>
     <text x="1225" y="474" font-size="12" fill="#22302B" text-anchor="middle">导视／易拉宝区</text>
 
   </g>
 
   <!-- ============ 登录大厅 展区 ============ -->
   <g>
-    <rect x="40" y="590" width="1320" height="250" fill="#ffffff" stroke="#4A7C6B" stroke-width="3"/>
+    <rect x="40" y="590" width="1320" height="250" fill="#ffffff" stroke="#2E3538" stroke-width="3"/>
     <text x="60" y="620" font-size="18" font-weight="bold" fill="#22302B">登录大厅（800㎡）· 成果展区</text>
     <text x="1000" y="620" font-size="13" fill="#7a7a72">"齐鲁农文旅运营成果与非遗活化展"</text>
 
     <!-- 12 标准展位 -->
-    <g fill="#E8F0EB" stroke="#4A7C6B" stroke-width="1.5">
+    <g fill="#F0F1F2" stroke="#2E3538" stroke-width="1.5">
       <rect x="60" y="640" width="180" height="80"/><rect x="250" y="640" width="180" height="80"/>
       <rect x="440" y="640" width="180" height="80"/><rect x="630" y="640" width="180" height="80"/>
       <rect x="820" y="640" width="180" height="80"/><rect x="1010" y="640" width="180" height="80"/>
@@ -142,7 +142,7 @@
       <text x="720" y="775">展位 10</text><text x="910" y="775">展位 11</text><text x="1100" y="775">展位 12</text>
     </g>
     <!-- 6 非遗展台 -->
-    <g fill="#F3E6CB" stroke="#C0A062" stroke-width="1.5">
+    <g fill="#E5E5E5" stroke="#BAC0C4" stroke-width="1.5">
       <rect x="1210" y="640" width="130" height="52"/><rect x="1210" y="700" width="130" height="52"/><rect x="1210" y="760" width="130" height="45"/>
     </g>
     <text x="1275" y="672" font-size="11" fill="#22302B" text-anchor="middle">非遗展台</text>
@@ -150,10 +150,10 @@
     <text x="1275" y="789" font-size="11" fill="#22302B" text-anchor="middle">非遗展台（共 6）</text>
 
     <!-- 主入口 -->
-    <rect x="560" y="815" width="280" height="18" fill="#C0A062" opacity="0.6"/>
+    <rect x="560" y="815" width="280" height="18" fill="#BAC0C4" opacity="0.6"/>
     <text x="545" y="829" font-size="12" font-weight="bold" fill="#22302B" text-anchor="end">主入口／报到处 →</text>
-    <line x1="700" y1="835" x2="700" y2="812" stroke="#C0A062" stroke-width="3" marker-end="url(#arrow)"/>
+    <line x1="700" y1="835" x2="700" y2="812" stroke="#BAC0C4" stroke-width="3" marker-end="url(#arrow)"/>
   </g>
 
-  <text x="40" y="880" font-size="11" fill="#7a7a72">说明：本图为示意用途，尺寸与座位数按策划案口径绘制，实际以场馆最终确认图为准。配色：禾青 #4A7C6B／麦金 #C0A062／宣白 #F7F5EF。</text>
+  <text x="40" y="880" font-size="11" fill="#7a7a72">说明：本图为示意用途，尺寸与座位数按策划案口径绘制，实际以场馆最终确认图为准。配色：禾青 #2E3538／麦金 #BAC0C4／宣白 #FFFFFF。</text>
 </svg>
