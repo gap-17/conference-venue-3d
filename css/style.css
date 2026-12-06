@@ -481,7 +481,7 @@ body.in-viewer #viewer{display:block}
 /* ---- 大图灯箱 ---- */
 .lightbox{
   position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;
-  padding:clamp(16px,3vh,36px);background:rgba(7,17,32,.985);
+  padding:clamp(16px,3vh,36px);background:#081426;
 }
 .lightbox.open{display:flex;animation:fade .18s ease both}
 .lb-figure{
