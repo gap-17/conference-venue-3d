@@ -25,7 +25,7 @@
       </div>
     </div>
     <div class="top-actions">
-      <button class="doc-link" id="galleryLink" type="button">实例图集 · 37 张 <i>↗</i></button>
+      <button class="doc-link" id="galleryLink" type="button">实例图集 · 36 张 <i>↗</i></button>
       <a class="doc-link" href="assets/plan.png" target="_blank" rel="noopener">平面布置示意图 <i>↗</i></a>
     </div>
   </header>
@@ -146,7 +146,7 @@
 
     <section class="gallery-teaser" aria-label="会场实例图集">
       <div class="teaser-copy">
-        <p class="eyebrow"><span></span>设计实例 · 9 类 37 张</p>
+        <p class="eyebrow"><span></span>设计实例 · 9 类 36 张</p>
         <h2>从渲染图看布置细节</h2>
         <p>会徽、主舞台、签到迎宾、导视、展陈、物料与辅助空间，均为按校正版方案生成的设计示意图，可与三维场景对照查看。</p>
       </div>
@@ -250,10 +250,10 @@
     <header class="gallery-head">
       <div class="gallery-title">
         <p class="eyebrow"><span></span>设计实例 · 按校正版方案生成</p>
-        <h2>会场实例图集 <small>9 类 · 37 张</small></h2>
+        <h2>会场实例图集 <small>9 类 · 36 张</small></h2>
       </div>
       <div class="gallery-tools">
-        <span class="gallery-kbd">← → 切换大图 · Esc 关闭</span>
+        <span class="gallery-kbd">← → 切换大图 · 拖动全景 · Esc 关闭</span>
         <button class="gallery-close" id="galleryClose" type="button" aria-label="关闭图集">×</button>
       </div>
     </header>
@@ -265,16 +265,25 @@
 
     <div class="lightbox" id="lightbox" aria-hidden="true">
       <button class="lb-close" id="lbClose" type="button" aria-label="关闭大图">×</button>
+      <div class="lb-ctrl">
+        <button class="lb-pano" id="lbPano" type="button" aria-pressed="false">全景浏览</button>
+        <button class="lb-zoom" id="lbZoomOut" type="button" aria-label="缩小">−</button>
+        <button class="lb-zoom" id="lbZoomIn" type="button" aria-label="放大">+</button>
+        <button class="lb-reset" id="lbResetPano" type="button">复位</button>
+      </div>
       <button class="lb-nav prev" id="lbPrev" type="button" aria-label="上一张">‹</button>
       <figure class="lb-figure">
-        <div class="lb-imgwrap"><img id="lbImg" alt=""></div>
+        <div class="lb-imgwrap" id="lbStage">
+          <img id="lbImg" alt="" draggable="false">
+          <div class="lb-hint" id="lbHint" aria-hidden="true">拖动画面查看全景 · 滚轮缩放</div>
+        </div>
         <figcaption>
           <div class="lb-text">
             <span class="lb-cat" id="lbCat"></span>
             <h3 id="lbTitle"></h3>
             <p id="lbDesc"></p>
           </div>
-          <span class="lb-count" id="lbCount">01 / 37</span>
+          <span class="lb-count" id="lbCount">01 / 36</span>
         </figcaption>
       </figure>
       <button class="lb-nav next" id="lbNext" type="button" aria-label="下一张">›</button>

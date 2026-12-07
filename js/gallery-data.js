@@ -1,4 +1,4 @@
-/* 会场实例图集数据（按《会场布置方案》校正版 37 张渲染图） */
+/* 会场实例图集数据（整合版实景图 35 张 + 平面布置示意图） */
 (function () {
   'use strict';
 
@@ -11,7 +11,7 @@
     { id: 'interact',name: '互动打卡', short: '打卡', count: 2 },
     { id: 'material',name: '会议物料', short: '物料', count: 6 },
     { id: 'aux',     name: '辅助空间', short: '辅助', count: 4 },
-    { id: 'mood',    name: '氛围与图纸', short: '氛围', count: 2 }
+    { id: 'mood',    name: '氛围与图纸', short: '氛围', count: 1 }
   ];
 
   var items = [
@@ -58,8 +58,7 @@
     { n: 34, cat: 'aux',      title: '茶歇区', desc: '3m 长条茶歇台靠墙布置，只放饮品、水果与点心，不设造型台。' },
     { n: 35, cat: 'aux',      title: '媒体采访区', desc: '前厅东侧 3m × 2.4m 背景板，配 2 盏补光灯，与签到动线分离。' },
 
-    { n: 36, cat: 'mood',     title: '开场前空场灯光', desc: '报告区 500 lux、贵宾席 300—350 lux、听众区 300 lux，全部中性白、无彩色氛围灯。' },
-    { n: 37, cat: 'mood',     title: '会场平面布置示意图', desc: '主会场、M 层分论坛与登录大厅成果展的平面关系，与三维场景一一对应。', wide: true, bg: '#F4F6FA' }
+    { n: 36, cat: 'mood',     title: '会场平面布置示意图', desc: '主会场、M 层分论坛与登录大厅成果展的平面关系，与三维场景一一对应。', wide: true, bg: '#F4F6FA' }
   ];
 
   var sceneCategory = { main: 'stage', sub: 'aux', expo: 'expo' };

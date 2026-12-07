@@ -20,7 +20,17 @@
   var lbPrev = document.getElementById('lbPrev');
   var lbNext = document.getElementById('lbNext');
   var lbClose = document.getElementById('lbClose');
+  var lbStage = document.getElementById('lbStage');
+  var lbHint = document.getElementById('lbHint');
+  var lbPanoBtn = document.getElementById('lbPano');
+  var lbZoomIn = document.getElementById('lbZoomIn');
+  var lbZoomOut = document.getElementById('lbZoomOut');
+  var lbResetPano = document.getElementById('lbResetPano');
   if (!overlay || !tabsEl || !gridEl) return;
+
+  if (lbHint && window.matchMedia && window.matchMedia('(pointer: coarse)').matches) {
+    lbHint.textContent = '拖动画面查看全景 · 双指缩放';
+  }
 
   var catName = {};
   DATA.categories.forEach(function (c) { catName[c.id] = c.name; });
@@ -58,7 +68,7 @@
         '<span class="g-thumb"' + (it.bg ? ' style="background:' + it.bg + '"' : '') +
         '><img src="' + thumb(it.n) + '" alt="' + esc(it.title) +
         '" loading="lazy" decoding="async"><span class="g-no">' + pad(it.n) + '</span>' +
-        '<span class="g-zoom" aria-hidden="true">查看大图</span></span>' +
+        '<span class="g-zoom" aria-hidden="true">大图 · 全景</span></span>' +
         '<span class="g-meta"><span class="g-cat">' + esc(catName[it.cat] || '') + '</span>' +
         '<strong>' + esc(it.title) + '</strong><span class="g-desc">' + esc(it.desc) + '</span></span>' +
         '</button>';
@@ -110,6 +120,7 @@
     var it = list[i];
     lightbox.classList.add('open');
     lightbox.setAttribute('aria-hidden', 'false');
+    if (pano.on) { pano.s = 1; pano.x = 0; pano.y = 0; }
     lbImg.classList.add('loading');
     lbImg.src = full(it.n);
     lbImg.alt = it.title;
@@ -125,6 +136,7 @@
   }
 
   function hideLightbox() {
+    if (pano.on) setPano(false);
     lightbox.classList.remove('open');
     lightbox.setAttribute('aria-hidden', 'true');
     lbIndex = -1;
@@ -133,6 +145,235 @@
   function step(d) {
     if (lbIndex < 0) return;
     showLightbox(lbIndex + d);
+  }
+
+  /* ---------------- 全景浏览 ---------------- */
+  var pano = {
+    on: false, s: 1, x: 0, y: 0, w: 0, h: 0, wrapW: 0, wrapH: 0,
+    pointers: [], drag: null, pinch: null, raf: 0, vx: 0, vy: 0
+  };
+  var hintTimer = 0;
+
+  function panoBounds() {
+    return {
+      mx: Math.max(0, (pano.w * pano.s - pano.wrapW) / 2),
+      my: Math.max(0, (pano.h * pano.s - pano.wrapH) / 2)
+    };
+  }
+
+  function applyPano() {
+    var b = panoBounds();
+    pano.x = Math.max(-b.mx, Math.min(b.mx, pano.x));
+    pano.y = Math.max(-b.my, Math.min(b.my, pano.y));
+    lbImg.style.transform = 'translate(-50%,-50%) translate3d(' +
+      pano.x.toFixed(2) + 'px,' + pano.y.toFixed(2) + 'px,0) scale(' + pano.s.toFixed(4) + ')';
+  }
+
+  function layoutPano(reset) {
+    if (!pano.on) return;
+    var nw = lbImg.naturalWidth, nh = lbImg.naturalHeight;
+    var r = lbStage.getBoundingClientRect();
+    if (!nw || !nh || !r.width || !r.height) return;
+    pano.wrapW = r.width;
+    pano.wrapH = r.height;
+    var cover = Math.max(r.width / nw, r.height / nh);
+    pano.w = nw * cover;
+    pano.h = nh * cover;
+    lbImg.style.width = pano.w + 'px';
+    lbImg.style.height = pano.h + 'px';
+    if (reset) { pano.s = 1; pano.x = 0; pano.y = 0; }
+    applyPano();
+  }
+
+  function zoomPano(factor, cx, cy) {
+    if (!pano.on) return;
+    var ns = Math.max(1, Math.min(4, pano.s * factor));
+    if (Math.abs(ns - pano.s) < 0.0005) return;
+    var k = ns / pano.s;
+    pano.x = cx - (cx - pano.x) * k;
+    pano.y = cy - (cy - pano.y) * k;
+    pano.s = ns;
+    applyPano();
+  }
+
+  function resetPanoView() {
+    pano.s = 1; pano.x = 0; pano.y = 0;
+    if (pano.on) applyPano();
+  }
+
+  function flashHint() {
+    clearTimeout(hintTimer);
+    if (!lbHint) return;
+    lbHint.classList.remove('hide');
+    hintTimer = setTimeout(function () { lbHint.classList.add('hide'); }, 2800);
+  }
+
+  function setPano(on) {
+    pano.on = !!on;
+    lightbox.classList.toggle('pano', pano.on);
+    lbPanoBtn.setAttribute('aria-pressed', pano.on ? 'true' : 'false');
+    lbPanoBtn.textContent = pano.on ? '退出全景' : '全景浏览';
+    cancelAnimationFrame(pano.raf);
+    pano.pointers = [];
+    pano.drag = null;
+    pano.pinch = null;
+    lbStage.classList.remove('dragging');
+    if (pano.on) {
+      pano.s = 1; pano.x = 0; pano.y = 0;
+      if (lbImg.complete && lbImg.naturalWidth) layoutPano(true);
+      flashHint();
+    } else {
+      lbImg.style.width = '';
+      lbImg.style.height = '';
+      lbImg.style.transform = '';
+    }
+  }
+
+  function findPointer(id) {
+    for (var i = 0; i < pano.pointers.length; i++) {
+      if (pano.pointers[i].id === id) return pano.pointers[i];
+    }
+    return null;
+  }
+  function dropPointer(id) {
+    pano.pointers = pano.pointers.filter(function (p) { return p.id !== id; });
+  }
+
+  function startInertia() {
+    var vx = pano.vx, vy = pano.vy;
+    cancelAnimationFrame(pano.raf);
+    (function tick() {
+      vx *= 0.92; vy *= 0.92;
+      if (Math.abs(vx) < 0.15 && Math.abs(vy) < 0.15) return;
+      pano.x += vx; pano.y += vy;
+      var b = panoBounds();
+      if (pano.x <= -b.mx || pano.x >= b.mx) vx = 0;
+      if (pano.y <= -b.my || pano.y >= b.my) vy = 0;
+      applyPano();
+      pano.raf = requestAnimationFrame(tick);
+    })();
+  }
+
+  function pinchMetrics() {
+    if (pano.pointers.length < 2) return null;
+    var a = pano.pointers[0], b = pano.pointers[1];
+    var r = lbStage.getBoundingClientRect();
+    return {
+      d: Math.sqrt((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y)) || 1,
+      cx: (a.x + b.x) / 2 - r.left - r.width / 2,
+      cy: (a.y + b.y) / 2 - r.top - r.height / 2
+    };
+  }
+
+  if (lbStage && lbPanoBtn) {
+    lbStage.addEventListener('pointerdown', function (e) {
+      if (!pano.on || e.button !== 0 || e.target.closest('button')) return;
+      e.preventDefault();
+      try { lbStage.setPointerCapture(e.pointerId); } catch (err) {}
+      dropPointer(e.pointerId);
+      pano.pointers.push({ id: e.pointerId, x: e.clientX, y: e.clientY });
+      cancelAnimationFrame(pano.raf);
+      if (pano.pointers.length === 1) {
+        pano.drag = {
+          id: e.pointerId, x: e.clientX, y: e.clientY, tx: pano.x, ty: pano.y,
+          lx: e.clientX, ly: e.clientY, lt: performance.now()
+        };
+        pano.vx = 0; pano.vy = 0;
+        lbStage.classList.add('dragging');
+      } else if (pano.pointers.length === 2) {
+        pano.drag = null;
+        var m = pinchMetrics();
+        if (m) pano.pinch = { d: m.d, s: pano.s };
+      }
+    });
+
+    lbStage.addEventListener('pointermove', function (e) {
+      if (!pano.on) return;
+      var p = findPointer(e.pointerId);
+      if (!p) return;
+      e.preventDefault();
+      p.x = e.clientX; p.y = e.clientY;
+      if (pano.pointers.length >= 2) {
+        var m = pinchMetrics();
+        if (m && pano.pinch) {
+          var ns = Math.max(1, Math.min(4, pano.pinch.s * m.d / pano.pinch.d));
+          if (Math.abs(ns - pano.s) > 0.0005) {
+            var k = ns / pano.s;
+            pano.x = m.cx - (m.cx - pano.x) * k;
+            pano.y = m.cy - (m.cy - pano.y) * k;
+            pano.s = ns;
+            applyPano();
+          }
+        }
+        return;
+      }
+      if (!pano.drag || pano.drag.id !== e.pointerId) return;
+      var now = performance.now();
+      pano.x = pano.drag.tx + (e.clientX - pano.drag.x);
+      pano.y = pano.drag.ty + (e.clientY - pano.drag.y);
+      applyPano();
+      var dt = Math.max(8, now - pano.drag.lt);
+      pano.vx = (e.clientX - pano.drag.lx) / dt * 16;
+      pano.vy = (e.clientY - pano.drag.ly) / dt * 16;
+      pano.drag.lx = e.clientX; pano.drag.ly = e.clientY; pano.drag.lt = now;
+    });
+
+    function endPointer(e) {
+      if (!pano.on) return;
+      dropPointer(e.pointerId);
+      try { lbStage.releasePointerCapture(e.pointerId); } catch (err) {}
+      if (pano.pointers.length === 0) {
+        lbStage.classList.remove('dragging');
+        if (pano.drag && Math.abs(pano.vx) + Math.abs(pano.vy) > 0.6) startInertia();
+        pano.drag = null;
+        pano.pinch = null;
+      } else if (pano.pointers.length === 1) {
+        var p = pano.pointers[0];
+        pano.drag = {
+          id: p.id, x: p.x, y: p.y, tx: pano.x, ty: pano.y,
+          lx: p.x, ly: p.y, lt: performance.now()
+        };
+        pano.pinch = null;
+      }
+    }
+    lbStage.addEventListener('pointerup', endPointer);
+    lbStage.addEventListener('pointercancel', endPointer);
+
+    lbStage.addEventListener('wheel', function (e) {
+      if (!pano.on) return;
+      e.preventDefault();
+      var r = lbStage.getBoundingClientRect();
+      zoomPano(Math.exp(-e.deltaY * 0.0015),
+        e.clientX - r.left - r.width / 2,
+        e.clientY - r.top - r.height / 2);
+    }, { passive: false });
+
+    lbStage.addEventListener('dblclick', function () {
+      if (pano.on) resetPanoView();
+    });
+
+    /* 非全景模式下，移动端左右滑动切换图片 */
+    var swipe = null;
+    lbStage.addEventListener('pointerdown', function (e) {
+      if (pano.on || e.pointerType !== 'touch') return;
+      swipe = { x: e.clientX, y: e.clientY };
+    });
+    lbStage.addEventListener('pointerup', function (e) {
+      if (pano.on || !swipe) return;
+      var dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4) step(dx < 0 ? 1 : -1);
+      swipe = null;
+    });
+
+    lbPanoBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setPano(!pano.on);
+    });
+    lbZoomIn.addEventListener('click', function () { zoomPano(1.3, 0, 0); });
+    lbZoomOut.addEventListener('click', function () { zoomPano(1 / 1.3, 0, 0); });
+    lbResetPano.addEventListener('click', resetPanoView);
+
+    window.addEventListener('resize', function () { if (pano.on) layoutPano(false); });
   }
 
   /* ---------------- 事件 ---------------- */
@@ -151,7 +392,10 @@
     showLightbox(indexOfN(parseInt(card.getAttribute('data-n'), 10)));
   });
 
-  lbImg.addEventListener('load', function () { lbImg.classList.remove('loading'); });
+  lbImg.addEventListener('load', function () {
+    lbImg.classList.remove('loading');
+    if (pano.on) layoutPano(true);
+  });
   lbImg.addEventListener('error', function () { lbImg.classList.remove('loading'); });
   lbPrev.addEventListener('click', function () { step(-1); });
   lbNext.addEventListener('click', function () { step(1); });
@@ -168,13 +412,21 @@
     if (!isOpen()) return;
     if (e.key === 'Escape') {
       e.preventDefault();
-      if (lightbox.classList.contains('open')) hideLightbox();
-      else close();
+      if (lightbox.classList.contains('open')) {
+        if (pano.on) setPano(false);
+        else hideLightbox();
+      } else close();
       return;
     }
     if (lightbox.classList.contains('open')) {
       if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
       if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+      if (e.key === 'p' || e.key === 'P') { e.preventDefault(); setPano(!pano.on); }
+      if (pano.on) {
+        if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomPano(1.3, 0, 0); }
+        if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomPano(1 / 1.3, 0, 0); }
+        if (e.key === '0') { e.preventDefault(); resetPanoView(); }
+      }
     }
   });
 
